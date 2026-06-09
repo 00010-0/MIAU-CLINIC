@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MIAU CLINIC — Clínica Veterinaria Felina</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+tailwind.config={ theme:{ extend:{
+  fontFamily:{ display:['Baloo 2','cursive'], body:['Nunito','sans-serif'] },
+  colors:{ cream:'#fbf6ef', sand:'#f3e9dc', ink:'#3a3230', peach:'#ff8a5b', coral:'#ff6b6b', teal:'#3aa6a0', mint:'#bfe3d0' }
+}}}
+</script>
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ background:#fbf6ef; color:#3a3230; font-family:'Nunito',sans-serif; overflow-x:hidden; }
+  ::selection{ background:#ff8a5b; color:#fff; }
+  #cat{ position:absolute; top:0; right:0; width:50%; height:100vh; z-index:1; pointer-events:none; }
+  .layer{ position:relative; z-index:5; }
+  .reveal{ opacity:0; transform:translateY(30px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+  .blob{ position:fixed; border-radius:50%; filter:blur(70px); z-index:0; pointer-events:none; opacity:.5; }
+  .soft{ transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+  .soft:hover{ transform:translateY(-6px); box-shadow:0 24px 50px -22px rgba(58,50,48,.35); }
+  .paw{ position:absolute; font-size:1.2rem; opacity:.18; pointer-events:none; }
+  .pill-btn{ position:relative; overflow:hidden; transform:translateZ(0);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease, background .25s; }
+  .pill-btn:hover{ transform:translateY(-4px) scale(1.06); box-shadow:0 16px 30px -12px rgba(255,107,107,.65); animation:wiggle .5s ease; }
+  .pill-btn:active{ transform:translateY(-1px) scale(.96); }
+  /* brillo que cruza */
+  .pill-btn::before{ content:''; position:absolute; top:0; left:-130%; width:55%; height:100%; transform:skewX(-22deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); transition:left .55s ease; }
+  .pill-btn:hover::before{ left:150%; }
+  @keyframes wiggle{ 0%,100%{rotate:0deg} 25%{rotate:-2.5deg} 75%{rotate:2.5deg} }
+  /* pulso suave para llamar la atención (botones con .attn) */
+  .attn{ animation:pulse 2.4s ease-in-out infinite; }
+  .attn:hover{ animation:wiggle .5s ease; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,107,107,.45) } 50%{ box-shadow:0 0 0 12px rgba(255,107,107,0) } }
+</style>
+</head>
+<body>
+<div class="blob" style="width:34vw;height:34vw;left:-8vw;top:-6vw;background:#ffd9c2"></div>
+<div class="blob" style="width:28vw;height:28vw;right:-6vw;bottom:4vh;background:#bfe3d0"></div>
+
+<canvas id="cat"></canvas>
+
+<div class="layer">
+
+  <!-- NAV -->
+  <nav class="fixed top-0 inset-x-0 z-40 px-6 md:px-12 py-5 flex items-center justify-between backdrop-blur-md bg-cream/70">
+    <a href="#top" class="font-display text-2xl font-600 flex items-center gap-2"><span class="w-6 h-6 text-peach inline-block"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span> Miau<span class="text-teal">Clinic</span></a>
+    <div class="hidden md:flex gap-8 text-sm font-600 text-ink/70">
+      <a href="#servicios" class="hover:text-peach transition">Servicios</a>
+      <a href="#porque" class="hover:text-peach transition">Por qué nosotros</a>
+      <a href="#equipo" class="hover:text-peach transition">Equipo</a>
+    </div>
+    <a href="#contacto" class="pill-btn attn bg-coral text-white text-sm font-700 px-5 py-2.5 rounded-full">Pedir cita</a>
+  </nav>
+
+  <!-- HERO -->
+  <header id="top" class="min-h-screen flex items-center px-6 md:px-12 pt-24">
+    <div class="max-w-xl">
+      <div class="reveal inline-flex items-center gap-2 bg-mint/50 text-teal font-700 text-xs px-4 py-2 rounded-full mb-6">● Clínica exclusiva para gatos</div>
+      <h1 class="reveal font-display font-400 leading-[0.95] text-6xl md:text-7xl tracking-tight">Cuidamos a tu gato como <span class="italic text-peach">se merece</span>.</h1>
+      <p class="reveal mt-6 text-ink/70 text-lg leading-relaxed">En MiauClinic somos especialistas felinos. Un espacio tranquilo, sin perros y sin estrés, donde tu michi recibe la atención más cariñosa y profesional.</p>
+      <div class="reveal mt-8 flex flex-wrap gap-3">
+        <a href="#contacto" class="pill-btn attn bg-coral text-white font-700 px-7 py-3.5 rounded-full">Pedir cita ahora</a>
+        <a href="#servicios" class="pill-btn bg-white border border-ink/10 font-700 px-7 py-3.5 rounded-full">Ver servicios</a>
+      </div>
+      <div class="reveal mt-10 flex gap-8">
+        <div><div class="font-display text-3xl text-teal">+5.000</div><div class="text-xs text-ink/50 font-600">gatos atendidos</div></div>
+        <div><div class="font-display text-3xl text-teal">15</div><div class="text-xs text-ink/50 font-600">años cuidando felinos</div></div>
+        <div><div class="font-display text-3xl text-teal">24/7</div><div class="text-xs text-ink/50 font-600">urgencias</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SERVICIOS -->
+  <section id="servicios" class="px-6 md:px-12 py-24 relative">
+    <span class="paw w-8 h-8 text-peach" style="left:8%;top:6%"><svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span><span class="paw w-6 h-6 text-teal" style="right:12%;top:14%"><svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span>
+    <p class="text-xs tracking-[0.3em] uppercase text-peach font-700 mb-3">Servicios</p>
+    <h2 class="reveal font-display text-5xl md:text-6xl tracking-tight mb-14">Todo lo que tu gato necesita</h2>
+    <div class="grid md:grid-cols-3 gap-6" id="svcs"></div>
+  </section>
+
+  <!-- POR QUÉ -->
+  <section id="porque" class="px-6 md:px-12 py-24">
+    <div class="bg-white rounded-[2.5rem] p-10 md:p-16 border border-ink/5 reveal">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <p class="text-xs tracking-[0.3em] uppercase text-peach font-700 mb-3">Por qué MiauClinic</p>
+          <h2 class="font-display text-4xl md:text-5xl tracking-tight leading-tight">Una clínica pensada <span class="italic text-teal">solo para gatos</span>.</h2>
+          <p class="text-ink/70 mt-5 leading-relaxed">Los gatos no son perros pequeños. Necesitan un entorno propio, silencioso y libre de estrés. Por eso creamos un espacio 100% felino.</p>
+        </div>
+        <div class="grid gap-4" id="why"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EQUIPO -->
+  <section id="equipo" class="px-6 md:px-12 py-24">
+    <p class="text-xs tracking-[0.3em] uppercase text-peach font-700 mb-3">Nuestro equipo</p>
+    <h2 class="reveal font-display text-5xl md:text-6xl tracking-tight mb-14">Manos expertas y cariñosas</h2>
+    <div class="grid md:grid-cols-3 gap-6" id="team"></div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="px-6 md:px-12 py-28">
+    <div class="bg-ink text-cream rounded-[2.5rem] p-10 md:p-20 text-center relative overflow-hidden">
+      <span class="paw w-16 h-16 text-white" style="left:10%;top:20%;opacity:.08"><svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span>
+      <span class="paw w-24 h-24 text-white" style="right:12%;bottom:18%;opacity:.08"><svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span>
+      <p class="reveal text-xs tracking-[0.3em] uppercase text-peach font-700 mb-5">¿Hablamos?</p>
+      <h2 class="reveal font-display text-5xl md:text-7xl tracking-tight">Pide cita para tu michi</h2>
+      <p class="reveal text-cream/70 mt-5 max-w-md mx-auto">Estaremos encantados de conocer a tu gato. Primera visita con revisión completa.</p>
+      <div class="reveal mt-9 flex flex-wrap gap-3 justify-center">
+        <a href="tel:+34000000000" class="pill-btn attn bg-coral text-white font-700 px-8 py-4 rounded-full inline-flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-5 h-5"><path d="M6 3h3l2 5-2 1c1 2 2 3 4 4l1-2 5 2v3c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/></svg> Llamar ahora</a>
+        <a href="https://wa.me/34000000000" class="pill-btn bg-teal text-white font-700 px-8 py-4 rounded-full inline-flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-5 h-5"><path d="M3 21l1.6-4A8 8 0 1112 20a8 8 0 01-4-1z"/><path d="M9 9c0 3 3 6 6 6 1 0 1.5-1 1.3-1.6l-2-0.8-1 1c-1-.5-2-1.5-2.5-2.5l1-1-.8-2C10.4 7 9 7.6 9 9z"/></svg> WhatsApp</a>
+      </div>
+      <div class="reveal mt-9 flex flex-wrap justify-center gap-x-8 gap-y-2 text-cream/60 text-sm font-600">
+        <span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="w-4 h-4"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Calle de los Felinos 7, Madrid</span><span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="w-4 h-4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Lun–Sáb 9:00–20:00</span><span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="w-4 h-4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> hola@miauclinic.es</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="px-6 md:px-12 py-8 flex flex-col sm:flex-row justify-between gap-3 text-sm text-ink/50 font-600">
+    <span class="font-display text-ink flex items-center gap-2"><span class="w-5 h-5 text-peach inline-block"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg></span>Miau<span class="text-teal">Clinic</span></span>
+    <span>© 2025 MiauClinic — Cuidado felino con amor.</span>
+    <span>Hecho por <strong class="font-display text-peach">ARTEweb</strong></span>
+  </footer>
+</div>
+
+<script>
+// ───── Three.js: cabeza de gato anime ─────
+(function(){
+  if(typeof THREE==='undefined') return;
+  try{
+  const canvas=document.getElementById('cat');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(45,1,0.1,100); cam.position.set(0,0,7);
+  function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+
+  const cat=new THREE.Group(); scene.add(cat);
+  const fur=new THREE.MeshStandardMaterial({color:0xf4a26b, roughness:.65, metalness:.05});
+  const furLight=new THREE.MeshStandardMaterial({color:0xffe0c2, roughness:.7});
+  const dark=new THREE.MeshStandardMaterial({color:0x3a3230, roughness:.5});
+  const white=new THREE.MeshStandardMaterial({color:0xffffff, roughness:.2});
+  const pink=new THREE.MeshStandardMaterial({color:0xff9bb0, roughness:.5});
+
+  // cabeza (esfera ligeramente achatada → mona, estilo anime)
+  const head=new THREE.Mesh(new THREE.SphereGeometry(2,48,48), fur);
+  head.scale.set(1.12,1,0.95); cat.add(head);
+
+  // hocico claro
+  const muzzle=new THREE.Mesh(new THREE.SphereGeometry(1.15,32,32), furLight);
+  muzzle.scale.set(1,0.7,0.6); muzzle.position.set(0,-0.55,1.5); cat.add(muzzle);
+
+  // orejas (conos) con interior rosa
+  function ear(x){
+    const g=new THREE.Group();
+    const e=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.5,32), fur);
+    const inner=new THREE.Mesh(new THREE.ConeGeometry(0.5,1.0,32), pink); inner.position.z=0.18;
+    g.add(e); g.add(inner);
+    g.position.set(x,1.85,0); g.rotation.z = x>0?-0.35:0.35; g.rotation.x=-0.2;
+    return g;
+  }
+  cat.add(ear(-1.25)); cat.add(ear(1.25));
+
+  // ojos grandes anime: blanco + iris turquesa + pupila + brillo
+  function eye(x){
+    const g=new THREE.Group();
+    const w=new THREE.Mesh(new THREE.SphereGeometry(0.62,32,32), white); w.scale.set(1,1.25,0.6);
+    const iris=new THREE.Mesh(new THREE.SphereGeometry(0.42,32,32), new THREE.MeshStandardMaterial({color:0x3aa6a0,roughness:.3})); iris.position.z=0.32; iris.scale.set(1,1.15,0.5);
+    const pup=new THREE.Mesh(new THREE.SphereGeometry(0.2,24,24), dark); pup.position.z=0.55; pup.scale.set(0.7,1.3,0.5);
+    const shine=new THREE.Mesh(new THREE.SphereGeometry(0.09,16,16), white); shine.position.set(0.12,0.18,0.7);
+    g.add(w,iris,pup,shine);
+    g.position.set(x,0.25,1.55); g.userData.eye=true;
+    return g;
+  }
+  const eyeL=eye(-0.78), eyeR=eye(0.78); cat.add(eyeL,eyeR);
+
+  // naricita
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.18,3), pink); nose.rotation.x=Math.PI; nose.position.set(0,-0.35,2.05); cat.add(nose);
+
+  // bigotes (líneas finas)
+  const wmat=new THREE.LineBasicMaterial({color:0x3a3230,transparent:true,opacity:.4});
+  [[-1,0.1],[-1,-0.1],[-1,-0.3],[1,0.1],[1,-0.1],[1,-0.3]].forEach(([s,y])=>{
+    const x0=s*0.7, x1=s*2.4;
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0,y-0.4,1.7),new THREE.Vector3(x1,y-0.2,1)]);
+    cat.add(new THREE.Line(g,wmat));
+  });
+
+  // luces
+  scene.add(new THREE.AmbientLight(0xfff1e6,0.9));
+  const key=new THREE.DirectionalLight(0xffffff,1.1); key.position.set(4,6,7); scene.add(key);
+  const rim=new THREE.DirectionalLight(0x3aa6a0,0.4); rim.position.set(-5,-2,3); scene.add(rim);
+
+  let mx=0,my=0,tmx=0,tmy=0,blink=0,bt=0;
+  addEventListener('mousemove',e=>{ tmx=(e.clientX/innerWidth-.5); tmy=(e.clientY/innerHeight-.5); });
+  addEventListener('resize',size); size();
+
+  let t=0;
+  (function loop(){ requestAnimationFrame(loop); t+=0.016; mx+=(tmx-mx)*.06; my+=(tmy-my)*.06;
+    // la cabeza sigue al cursor (mira al visitante)
+    cat.rotation.y = mx*0.6; cat.rotation.x = my*0.4;
+    cat.position.y = Math.sin(t*1.2)*0.08;   // respiración suave
+    // parpadeo periódico
+    bt+=0.016; if(bt>4){ blink=1; bt=0; }
+    blink*=0.8; const sy=1-Math.min(blink,1)*0.9;
+    [eyeL,eyeR].forEach(e=>{ e.scale.y = sy; });
+    renderer.render(scene,cam);
+  })();
+  }catch(err){ console.warn('3D no disponible:',err); }
+})();
+
+// ───── datos ─────
+// ── set de iconos SVG (línea, estilo coherente) ──
+const I=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">${p}</svg>`;
+const ICON={
+  stetho:I('<path d="M5 3v5a4 4 0 008 0V3"/><path d="M5 3H3.5M10 3h1.5"/><path d="M9 13v2a5 5 0 0010 0v-1"/><circle cx="19" cy="11" r="2"/>'),
+  shield:I('<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/>'),
+  tooth:I('<path d="M12 3c2.5 0 4 1.2 5 1.2S19 4 19 6.5c0 3-1 5-1.6 8.2-.3 1.7-.6 4.3-1.9 4.3-1.2 0-1-2.5-1.7-4.2-.3-.7-.7-1.1-1.8-1.1s-1.5.4-1.8 1.1C9.5 16.5 9.7 19 8.5 19c-1.3 0-1.6-2.6-1.9-4.3C6 11.5 5 9.5 5 6.5 5 4 6 4.2 7 4.2S9.5 3 12 3z"/>'),
+  scalpel:I('<path d="M14 4l6 6-9 9-3 1 1-3z"/><path d="M9 15l-5 5"/>'),
+  home:I('<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>'),
+  clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  mute:I('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l4 6M20 9l-4 6"/>'),
+  user:I('<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>'),
+  heart:I('<path d="M12 20s-7-4.5-9-9C2 8 4 5 7 5c2 0 3.2 1.4 5 3 1.8-1.6 3-3 5-3 3 0 5 3 4 6-2 4.5-9 9-9 9z"/>'),
+  paw:'<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><ellipse cx="6" cy="11" rx="2" ry="2.6"/><ellipse cx="18" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="7" rx="2" ry="2.6"/><ellipse cx="14.5" cy="7" rx="2" ry="2.6"/><path d="M12 12c3 0 5 2 5 4.2 0 1.8-1.6 2.8-3.2 2.8-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3C8.6 19 7 18 7 16.2 7 14 9 12 12 12z"/></svg>'
+};
+
+const SVCS=[
+  {k:'stetho',t:'Medicina felina',d:'Diagnóstico y tratamiento especializado en gatos, con equipo de última generación.'},
+  {k:'shield',t:'Vacunación y prevención',d:'Planes de salud, desparasitación y revisiones para que tu gato viva más y mejor.'},
+  {k:'tooth',t:'Odontología',d:'Limpiezas y cuidado dental, una de las claves más olvidadas de la salud felina.'},
+  {k:'scalpel',t:'Cirugía',d:'Quirófano equipado y anestesia monitorizada, con todo el mimo en el postoperatorio.'},
+  {k:'home',t:'Hospitalización felina',d:'Jaulas amplias y tranquilas, separadas y sin ruidos, para una recuperación sin estrés.'},
+  {k:'clock',t:'Urgencias 24/7',d:'Cuando tu gato te necesita, estamos. Atención de urgencia a cualquier hora.'},
+];
+document.getElementById('svcs').innerHTML=SVCS.map(s=>`
+  <div class="soft reveal bg-white rounded-3xl p-7 border border-ink/5">
+    <div class="w-12 h-12 rounded-2xl bg-peach/15 text-peach flex items-center justify-center mb-4">${ICON[s.k]}</div>
+    <h3 class="font-display text-2xl mb-2">${s.t}</h3>
+    <p class="text-ink/60 text-sm leading-relaxed">${s.d}</p>
+  </div>`).join('');
+
+const WHY=[
+  {k:'mute',t:'Sin perros, sin estrés',d:'Ambiente silencioso y exclusivamente felino.'},
+  {k:'user',t:'Especialistas en gatos',d:'Veterinarios formados en medicina felina.'},
+  {k:'heart',t:'Trato cercano',d:'Te explicamos todo con calma y cariño.'},
+];
+document.getElementById('why').innerHTML=WHY.map(w=>`
+  <div class="flex gap-4 items-start bg-cream rounded-2xl p-5">
+    <div class="w-11 h-11 rounded-xl bg-teal/15 text-teal flex items-center justify-center shrink-0">${ICON[w.k]}</div>
+    <div><h4 class="font-700 text-lg">${w.t}</h4><p class="text-ink/60 text-sm">${w.d}</p></div>
+  </div>`).join('');
+
+const TEAM=[
+  {n:'Dra. Lucía Sanz',r:'Directora · Medicina felina',ini:'LS'},
+  {n:'Dr. Marc Oliva',r:'Cirugía y urgencias',ini:'MO'},
+  {n:'Elena Ríos',r:'Auxiliar veterinaria',ini:'ER'},
+];
+document.getElementById('team').innerHTML=TEAM.map(m=>`
+  <div class="soft reveal bg-white rounded-3xl p-8 text-center border border-ink/5">
+    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-peach/30 to-mint/40 flex items-center justify-center font-display text-3xl text-ink/80 mb-4">${m.ini}</div>
+    <h3 class="font-display text-2xl">${m.n}</h3>
+    <p class="text-teal font-700 text-sm mt-1">${m.r}</p>
+  </div>`).join('');
+
+// ───── reveal ─────
+const io=new IntersectionObserver(es=>{ es.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('show'),(i%3)*90); io.unobserve(e.target);} }); },{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
